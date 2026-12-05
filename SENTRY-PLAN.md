@@ -28,7 +28,7 @@ TypeScript/Node.js core (@bugtrail/core), Vitest tests, CLI via Node/Commander, 
 VS Code extension wraps @bugtrail/core; the same core powers the CLI and local web UI, so the plugin is a thin UI over a reusable local-first engine
 
 ## Steps
-- [ ] 1. Initialize npm/TypeScript workspace with Vitest and a failing smoke test
+- [x] 1. Initialize npm/TypeScript workspace with Vitest and a failing smoke test
 - [ ] 2. Define BugTrail schema and validation for trail records
 - [ ] 3. Implement git adapter: repo root, current commit, blame/log lookup, status
 - [ ] 4. Implement test-runner adapter to capture failing test name, file, command and output

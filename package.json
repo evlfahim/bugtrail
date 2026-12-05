@@ -1,0 +1,20 @@
+{
+  "name": "bugtrail",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first bug trail linking failing test, issue, commit and owner",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
