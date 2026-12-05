@@ -7,12 +7,15 @@ Local-first bug trail linking a failing test, issue, commit and owner into one o
 - `@bugtrail/cli` — `bugtrail init|add|link|list|show|repro|export|import|sync`
 - `@bugtrail/web` — local web UI + JSON API (`bugtrail-web`)
 - `bugtrail-vscode` — VS Code extension (tree view, status bar, commands)
+- `@bugtrail/integration` — cross-package integration tests (CLI bin, git adapter, web server, extension core)
 
 ## Run
 ```
 npm install
 npm run build
 npm test
+# integration tests only (CLI bin, git adapter, web, extension core):
+npx vitest run packages/integration
 npm run bugtrail -- init
 npm run bugtrail -- add --title "Bug" --test-name "my test"
 npm run bugtrail -- list

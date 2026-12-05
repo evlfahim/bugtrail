@@ -10,7 +10,7 @@ import {
 } from '@bugtrail/core';
 import { buildProgram } from '../../cli/src/cli.js';
 import { startServer } from '../../web/src/server.js';
-import { TrailTreeProvider } from '../../vscode-extension/src/treeProvider';
+import { TrailTreeProvider } from '../../vscode-extension/src/treeProvider.js';
 import * as vscode from 'vscode';
 
 const execFileAsync = promisify(execFile);
@@ -97,6 +97,24 @@ describe('integration: CLI end-to-end', () => {
     expect(sync.backup).toContain('integration bug');
     expect(sync.trackerMarkdown).toContain('integration bug');
   });
+
+  it('runs the real bugtrail bin end-to-end', async () => {
+    const bin = new URL('../../cli/bin/bugtrail.js', import.meta.url).pathname;
+    const run = async (args: string[]) => {
+      const { stdout } = await execFileAsync('node', [bin, ...args, '--cwd', dir]);
+      return stdout;
+    };
+    expect(await run(['init'])).toMatch(/Initialized/);
+    const addOut = await run(['add', '--title', 'bin bug', '--command', 'node -e "process.exit(0)"', '--owner', 'bin-owner']);
+    expect(addOut).toMatch(/Added /);
+    const listOut = await run(['list']);
+    expect(listOut).toMatch(/bin bug/);
+    const id = listOut.split(/\s+/)[0];
+    expect(await run(['show', id])).toMatch(/bin-owner/);
+    expect(await run(['repro', id])).toMatch(/Result: pass/);
+    const exportOut = await run(['export', '--format', 'tracker-json']);
+    expect(exportOut).toContain('bin bug');
+  }, 60000);
 });
 
 describe('integration: web server', () => {
