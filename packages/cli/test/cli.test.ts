@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { buildProgram } from '../src/cli.js';
+import { buildProgram, parsePositiveIntFlag } from '../src/cli.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -69,5 +69,27 @@ describe('bugtrail CLI', () => {
     const raw = JSON.parse(await readFile(join(dir, '.bugtrail', 'trail.json'), 'utf8'));
     expect(raw.records[0].repro.lastResult).toBe('pass');
     expect(raw.records[0].status).toBe('fixed');
+  });
+
+  it('parsePositiveIntFlag accepts valid integers and rejects invalid ones', () => {
+    expect(parsePositiveIntFlag('120000', '--timeout')).toBe(120000);
+    expect(parsePositiveIntFlag('1', '--timeout')).toBe(1);
+    expect(() => parsePositiveIntFlag('abc', '--timeout')).toThrow(/Invalid value for --timeout/);
+    expect(() => parsePositiveIntFlag('1.5', '--timeout')).toThrow(/Invalid value for --timeout/);
+    expect(() => parsePositiveIntFlag('-1', '--timeout')).toThrow(/Invalid value for --timeout/);
+    expect(() => parsePositiveIntFlag('0', '--timeout')).toThrow(/Invalid value for --timeout/);
+    expect(() => parsePositiveIntFlag('', '--timeout')).toThrow(/Invalid value for --timeout/);
+    expect(() => parsePositiveIntFlag('1e6', '--timeout')).toThrow(/Invalid value for --timeout/);
+  });
+
+  it('repro rejects non-integer --timeout with a clear error', async () => {
+    await run(['add', '--title', 'timeout bug', '--test-name', 't', '--command', 'node -e "process.exit(0)"']);
+    const list = await run(['list']);
+    const id = list.stdout.split(/\s+/)[0];
+    await expect(run(['repro', id, '--timeout', 'abc'])).rejects.toThrow(/Invalid value for --timeout/);
+    await expect(run(['repro', id, '--timeout', '1.5'])).rejects.toThrow(/Invalid value for --timeout/);
+    // record must not have been updated with a bogus run
+    const raw = JSON.parse(await readFile(join(dir, '.bugtrail', 'trail.json'), 'utf8'));
+    expect(raw.records[0].repro?.lastResult).toBeUndefined();
   });
 });

@@ -13,6 +13,19 @@ function shortId(): string {
   return randomUUID().slice(0, 8);
 }
 
+/** Parse a positive-integer CLI flag value; throws a clear error otherwise. */
+export function parsePositiveIntFlag(value: string, flagName: string): number {
+  const trimmed = String(value).trim();
+  if (!/^\d+$/.test(trimmed)) {
+    throw new Error(`Invalid value for ${flagName}: "${value}" (expected a positive integer, e.g. 120000)`);
+  }
+  const n = Number(trimmed);
+  if (!Number.isSafeInteger(n) || n <= 0) {
+    throw new Error(`Invalid value for ${flagName}: "${value}" (expected a positive integer, e.g. 120000)`);
+  }
+  return n;
+}
+
 async function resolveRoot(cwd: string): Promise<string> {
   const root = await repoRoot(cwd);
   return root ?? cwd;
@@ -131,9 +144,10 @@ export function buildProgram(): Command {
       const root = await resolveRoot(opts.cwd);
       const rec = await findRecord(root, id);
       if (!rec) throw new Error(`Record "${id}" not found`);
+      const timeoutMs = parsePositiveIntFlag(opts.timeout, '--timeout');
       const command = await detectReproCommand(root, rec);
       console.log(`Running: ${command}`);
-      const res = await runRepro({ ...rec, repro: { command } }, root, Number(opts.timeout));
+      const res = await runRepro({ ...rec, repro: { command } }, root, timeoutMs);
       const result = res.passed ? 'pass' : 'fail';
       await updateRecord(root, rec.id, {
         repro: { command, lastRunAt: res.ranAt, lastResult: result, lastOutput: res.output.slice(0, 4000) },
