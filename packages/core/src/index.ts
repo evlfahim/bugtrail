@@ -3,3 +3,4 @@ export * from './schema.js';
 export * from './validate.js';
 export * from './git.js';
 export * from './testrunner.js';
+export * from './storage.js';

@@ -32,7 +32,7 @@ VS Code extension wraps @bugtrail/core; the same core powers the CLI and local w
 - [x] 2. Define BugTrail schema and validation for trail records
 - [x] 3. Implement git adapter: repo root, current commit, blame/log lookup, status
 - [x] 4. Implement test-runner adapter to capture failing test name, file, command and output
-- [ ] 5. Add CLI: bugtrail init, add, list, show, repro
+- [x] 5. Add CLI: bugtrail init, add, list, show, repro
 - [ ] 6. Generate one-click repro command and runner with pass/fail result
 - [ ] 7. Link issue, commit, owner and repro into a single trail record
 - [ ] 8. Build local web UI served by Node with list/detail/filter views
