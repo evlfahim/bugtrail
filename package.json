@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "bugtrail": "node packages/cli/bin/bugtrail.js"
+    "bugtrail": "node packages/cli/bin/bugtrail.js",
+    "web": "node packages/web/bin/bugtrail-web.js",
+    "bugtrail-web": "node packages/web/bin/bugtrail-web.js"
   },
   "devDependencies": {
     "tsx": "^4.23.15",
