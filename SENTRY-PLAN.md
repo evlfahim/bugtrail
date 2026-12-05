@@ -29,7 +29,7 @@ VS Code extension wraps @bugtrail/core; the same core powers the CLI and local w
 
 ## Steps
 - [x] 1. Initialize npm/TypeScript workspace with Vitest and a failing smoke test
-- [ ] 2. Define BugTrail schema and validation for trail records
+- [x] 2. Define BugTrail schema and validation for trail records
 - [ ] 3. Implement git adapter: repo root, current commit, blame/log lookup, status
 - [ ] 4. Implement test-runner adapter to capture failing test name, file, command and output
 - [ ] 5. Add CLI: bugtrail init, add, list, show, repro

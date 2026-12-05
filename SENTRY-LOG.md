@@ -1,0 +1,1 @@
+- 2026-12-05 12:21 Step 1 done: Initialized npm/TypeScript workspace: root package.json with workspaces (packages/*), tsconfig, vitest config, @bugtrail/core package with a smoke test (1 passing, 1 intentionally failing as expected). npm install succeeded; vitest run shows the expected failing smoke test.

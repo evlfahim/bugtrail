@@ -1,1 +1,3 @@
 export const BUGTRAIL_VERSION = '0.1.0';
+export * from './schema.js';
+export * from './validate.js';
