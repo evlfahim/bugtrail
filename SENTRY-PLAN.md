@@ -39,4 +39,4 @@ VS Code extension wraps @bugtrail/core; the same core powers the CLI and local w
 - [x] 9. Build VS Code extension: tree view, status bar, commands for add/show/repro
 - [x] 10. Add sync/export/import for issue trackers and JSON backup
 - [x] 11. Add integration tests for CLI, git adapter, web and extension core
-- [ ] 12. Write README with run instructions and how to turn BugTrail into a VS Code plugin
+- [x] 12. Write README with run instructions and how to turn BugTrail into a VS Code plugin
