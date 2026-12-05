@@ -5,3 +5,4 @@ export * from './git.js';
 export * from './testrunner.js';
 export * from './storage.js';
 export * from './repro.js';
+export * from './link.js';

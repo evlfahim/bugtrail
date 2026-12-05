@@ -129,3 +129,14 @@ export async function status(cwd = process.cwd()): Promise<GitStatus | null> {
     return null;
   }
 }
+
+export async function commitByHash(hash: string, cwd = process.cwd()): Promise<GitCommit | null> {
+  try {
+    const out = await git(['log', '-1', '--format=%H%n%h%n%an%n%ae%n%aI%n%s', hash], cwd);
+    const [h, shortHash, author, email, date, ...msg] = out.split('\n');
+    if (!h) return null;
+    return { hash: h, shortHash, author: author ?? '', email: email || undefined, date: date ?? '', message: msg.join('\n').trim() };
+  } catch {
+    return null;
+  }
+}

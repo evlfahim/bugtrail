@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import {
   initTrail, loadTrail, addRecord, findRecord, updateRecord,
   currentCommit, repoRoot, runTestCommand, parseTestOutput, runRepro, generateReproCommand, detectReproCommand,
+  buildTrailRecord, linkRecord,
   TrailRecord, TrailStatus, TRAIL_STATUSES, isTrailStatus,
 } from '@bugtrail/core';
 
@@ -46,33 +47,35 @@ export function buildProgram(): Command {
       const cwd = opts.cwd;
       const root = await resolveRoot(cwd);
       if (!isTrailStatus(opts.status)) throw new Error(`Invalid status "${opts.status}"`);
-      const now = new Date().toISOString();
-      const testName = opts.testName ?? 'unknown test';
-      const command = opts.command ?? 'npm test';
-      let commit: import('@bugtrail/core').CommitRef | undefined = opts.commit ? { hash: opts.commit } : undefined;
-      if (!commit) {
-        const head = await currentCommit(root);
-        if (head) commit = { hash: head.hash, message: head.message, author: head.author, date: head.date };
-      } else {
-        const head = await currentCommit(root);
-        if (head && head.hash.startsWith(commit.hash)) commit = { hash: head.hash, message: head.message, author: head.author, date: head.date };
-      }
-      const rec: TrailRecord = {
-        id: shortId(),
+      const rec = await buildTrailRecord(root, {
         title: opts.title,
+        testName: opts.testName,
+        testFile: opts.testFile,
+        command: opts.command,
+        issueId: opts.issue,
+        issueUrl: opts.issueUrl,
+        commitHash: opts.commit,
+        ownerName: opts.owner,
+        ownerEmail: opts.ownerEmail,
+        tags: opts.tag,
         status: opts.status as TrailStatus,
-        test: { name: testName, file: opts.testFile, command },
-        issue: opts.issue ? { id: opts.issue, url: opts.issueUrl } : undefined,
-        commit,
-        owner: opts.owner ? { name: opts.owner, email: opts.ownerEmail } : undefined,
-        repro: { command },
-        tags: opts.tag.length ? opts.tag : undefined,
-        createdAt: now,
-        updatedAt: now,
-      };
+      });
       await initTrail(root);
       await addRecord(root, rec);
       console.log(`Added ${rec.id}: ${rec.title}`);
+    });
+
+  program.command('link')
+    .description('Fill missing issue/commit/owner/repro refs on a record')
+    .argument('<id>', 'record id (prefix allowed)')
+    .option('--cwd <path>', 'working directory', process.cwd())
+    .action(async (id, opts) => {
+      const root = await resolveRoot(opts.cwd);
+      const rec = await findRecord(root, id);
+      if (!rec) throw new Error(`Record "${id}" not found`);
+      const linked = await linkRecord(root, rec);
+      await updateRecord(root, rec.id, linked);
+      console.log(`Linked ${linked.id}: commit=${linked.commit?.hash?.slice(0,7) ?? '-'} owner=${linked.owner?.name ?? '-'} repro=${linked.repro?.command ?? '-'}`);
     });
 
   program.command('list')
