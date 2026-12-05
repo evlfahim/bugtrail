@@ -7,6 +7,6 @@
     "@bugtrail/core": "*",
     "@bugtrail/cli": "*",
     "@bugtrail/web": "*",
-    "@bugtrail/vscode-extension": "*"
+    "bugtrail-vscode": "*"
   }
 }
