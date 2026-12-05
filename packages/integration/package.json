@@ -1,0 +1,12 @@
+{
+  "name": "@bugtrail/integration",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@bugtrail/core": "*",
+    "@bugtrail/cli": "*",
+    "@bugtrail/web": "*",
+    "@bugtrail/vscode-extension": "*"
+  }
+}
