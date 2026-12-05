@@ -18,6 +18,8 @@ __pycache__/
 *.msi
 *.dmg
 *.vsix
+# packaged extension tarballs (rebuild with `npm pack` in packages/vscode-extension)
+packages/vscode-extension/*.tgz
 # local data, logs and secrets
 *.db
 *.db-wal

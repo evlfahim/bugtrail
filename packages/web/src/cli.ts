@@ -13,7 +13,17 @@ async function main() {
       return;
     }
   }
-  const root = (await repoRoot(cwd)) ?? cwd;
+  const root = await repoRoot(cwd);
+  if (!root) {
+    console.error(
+      `bugtrail-web: ${cwd} is not inside a git repository.\n` +
+      `BugTrail is git-native: the trail lives in .bugtrail/ inside a repo.\n` +
+      `Fix it by either:\n` +
+      `  - running "git init" in ${cwd} (or a parent folder), or\n` +
+      `  - passing --cwd <path> pointing at a folder inside an existing git repo.`
+    );
+    process.exit(1);
+  }
   const { server, port: actual } = await startServer({ root, port });
   console.log(`BugTrail web UI: http://127.0.0.1:${actual}/`);
   console.log(`Root: ${root}`);

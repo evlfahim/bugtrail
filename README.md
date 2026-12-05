@@ -35,7 +35,7 @@ BugTrail keeps every bug record in your repo (`.bugtrail/trail.json`), so it wor
 ```bash
 npm install          # installs all workspaces
 npm run build        # builds @bugtrail/core first, then every package
-npm test             # full test suite (53 passing, 1 skipped)
+npm test             # full test suite (60 passing, 1 skipped)
 npm run typecheck    # tsc --noEmit across the workspace
 ```
 
@@ -89,6 +89,8 @@ npm run web -- --port 4321        # fixed port
 npm run web -- --cwd /path/to/repo
 ```
 
+`bugtrail-web` is git-native: if the target folder is not inside a git repository it exits with a clear error (exit code 1) telling you to `git init` or pass `--cwd <path>` to a folder inside an existing repo, instead of silently serving an empty trail.
+
 The UI lists records with search + status/owner filters, shows a detail view, and has a one-click **Run repro** button. The same server exposes a JSON API:
 
 | Endpoint | Method | Purpose |
@@ -112,9 +114,24 @@ The extension is a thin UI over `@bugtrail/core` — the same engine the CLI and
 ### Install it as a real extension
 
 1. Build: `npm run build`.
-2. Package the extension folder: `cd packages/vscode-extension && npm pack` (produces a `.tgz`).
+2. Package the extension folder: `cd packages/vscode-extension && npm pack` (produces a `.tgz`; the tarball is gitignored — rebuild it, never commit it).
 3. In VS Code: *Extensions → ⋯ → Install from VSIX…* — or install the `.tgz` via `code --install-extension bugtrail-vscode-0.1.0.tgz`.
 4. The extension activates on startup (`onStartupFinished`) and reads `.bugtrail/trail.json` from your workspace root.
+
+### Activation smoke check
+
+Automated: `packages/vscode-extension/test/activation.test.ts` exercises the real `activate()` entry point against a stubbed `vscode` API and asserts that the tree view is created, all four commands (`bugtrail.add/show/repro/refresh`) are registered, the status bar shows the open-record count, and subscriptions dispose cleanly. Run it with:
+
+```bash
+npx vitest run packages/vscode-extension/test/activation.test.ts
+```
+
+Manual check in a real VS Code host (recommended once per release):
+
+1. `npm install && npm run build`
+2. Open this repo in VS Code and press **F5** (Extension Development Host).
+3. In the host window open any folder with a `.bugtrail/` trail (or run `bugtrail init` there).
+4. Confirm: the **BugTrail** view appears in the Explorer sidebar, the status bar shows `$(bug) BugTrail: N open`, and `BugTrail: Refresh` from the command palette updates it. If any of these fail, the extension did not activate — check the host's *Developer: Show Logs…* output for `Activating extension 'bugtrail.bugtrail'` errors.
 
 ### What you get
 
