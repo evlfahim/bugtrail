@@ -1,0 +1,37 @@
+{
+  "name": "bugtrail-vscode",
+  "displayName": "BugTrail",
+  "description": "Local-first bug trail: link failing test, issue, commit and owner into one offline record",
+  "version": "0.1.0",
+  "publisher": "bugtrail",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "./dist/extension.js",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "bugtrail.add", "title": "BugTrail: Add Bug" },
+      { "command": "bugtrail.show", "title": "BugTrail: Show Bug" },
+      { "command": "bugtrail.repro", "title": "BugTrail: Run Repro" },
+      { "command": "bugtrail.refresh", "title": "BugTrail: Refresh" }
+    ],
+    "views": {
+      "explorer": [
+        { "id": "bugtrail.trail", "name": "BugTrail" }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bugtrail/core": "*"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -36,7 +36,7 @@ VS Code extension wraps @bugtrail/core; the same core powers the CLI and local w
 - [x] 6. Generate one-click repro command and runner with pass/fail result
 - [x] 7. Link issue, commit, owner and repro into a single trail record
 - [x] 8. Build local web UI served by Node with list/detail/filter views
-- [ ] 9. Build VS Code extension: tree view, status bar, commands for add/show/repro
+- [x] 9. Build VS Code extension: tree view, status bar, commands for add/show/repro
 - [ ] 10. Add sync/export/import for issue trackers and JSON backup
 - [ ] 11. Add integration tests for CLI, git adapter, web and extension core
 - [ ] 12. Write README with run instructions and how to turn BugTrail into a VS Code plugin

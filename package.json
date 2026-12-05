@@ -8,8 +8,8 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
-    "test": "vitest run",
+    "build": "npm run build -w @bugtrail/core && npm run build --workspaces --if-present",
+    "test": "npm run build -w @bugtrail/core && vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "bugtrail": "node packages/cli/bin/bugtrail.js",
