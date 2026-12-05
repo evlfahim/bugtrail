@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import { randomUUID } from 'node:crypto';
 import {
   initTrail, loadTrail, addRecord, findRecord, updateRecord,
-  currentCommit, repoRoot, runTestCommand, parseTestOutput,
+  currentCommit, repoRoot, runTestCommand, parseTestOutput, runRepro, generateReproCommand, detectReproCommand,
   TrailRecord, TrailStatus, TRAIL_STATUSES, isTrailStatus,
 } from '@bugtrail/core';
 
@@ -126,18 +126,17 @@ export function buildProgram(): Command {
       const root = await resolveRoot(opts.cwd);
       const rec = await findRecord(root, id);
       if (!rec) throw new Error(`Record "${id}" not found`);
-      const command = rec.repro?.command ?? rec.test.command;
-      if (!command) throw new Error('Record has no repro command');
+      const command = await detectReproCommand(root, rec);
       console.log(`Running: ${command}`);
-      const failure = await runTestCommand(command, root, Number(opts.timeout));
-      const result = failure.passed ? 'pass' : 'fail';
+      const res = await runRepro({ ...rec, repro: { command } }, root, Number(opts.timeout));
+      const result = res.passed ? 'pass' : 'fail';
       await updateRecord(root, rec.id, {
-        repro: { command, lastRunAt: new Date().toISOString(), lastResult: result, lastOutput: failure.output.slice(0, 4000) },
+        repro: { command, lastRunAt: res.ranAt, lastResult: result, lastOutput: res.output.slice(0, 4000) },
         status: result === 'pass' ? 'fixed' : rec.status,
       });
-      console.log(`Result: ${result} (exit ${failure.exitCode})`);
-      if (failure.output) console.log('--- output ---');
-      if (failure.output) console.log(failure.output.slice(0, 2000));
+      console.log(`Result: ${result} (exit ${res.exitCode}, ${res.durationMs}ms)`);
+      if (res.output) console.log('--- output ---');
+      if (res.output) console.log(res.output.slice(0, 2000));
       if (result === 'fail') process.exitCode = 1;
     });
 
