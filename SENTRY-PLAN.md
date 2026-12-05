@@ -42,5 +42,5 @@ VS Code extension wraps @bugtrail/core; the same core powers the CLI and local w
 - [x] 12. Write README with run instructions and how to turn BugTrail into a VS Code plugin
 - [x] 13. Fix the dependency name in packages/integration/package.json (`@bugtrail/vscode-extension` → `bugtrail-vscode`) so `npm install` succeeds from a clean clone, and verify with a fresh install + build + test run.
 - [x] 14. Validate numeric CLI flags: reject non-integer `--timeout` (and similar) with a clear error and non-zero exit instead of silently passing NaN to the repro runner.
-- [ ] 15. Make `npm test` green by moving the intentionally failing smoke test out of the default vitest include (or tagging it as an expected-fail/skip), so CI and first-run verification are trustworthy.
+- [x] 15. Make `npm test` green by moving the intentionally failing smoke test out of the default vitest include (or tagging it as an expected-fail/skip), so CI and first-run verification are trustworthy.
 - [ ] 16. Prove the VS Code extension activates in a real VS Code host (add an activation smoke test or documented manual check), delete the committed `bugtrail-vscode-0.1.0.tgz` artifact, and make `bugtrail-web` fail with a clear message when run outside a git repo.

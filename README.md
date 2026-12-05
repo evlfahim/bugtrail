@@ -35,11 +35,11 @@ BugTrail keeps every bug record in your repo (`.bugtrail/trail.json`), so it wor
 ```bash
 npm install          # installs all workspaces
 npm run build        # builds @bugtrail/core first, then every package
-npm test             # full test suite (51 passing + 1 intentionally failing smoke test)
+npm test             # full test suite (53 passing, 1 skipped)
 npm run typecheck    # tsc --noEmit across the workspace
 ```
 
-> Note: `packages/core/test/smoke.test.ts` is an intentionally failing smoke test left in place from step 1 of the plan; everything else passes.
+> Note: `packages/core/test/smoke.test.ts` contains an intentionally failing smoke test from step 1 of the plan; it is tagged `it.skip` so `npm test` is green. Run it explicitly with `npx vitest run --testNamePattern "fails intentionally"` if you want to see it fail.
 
 ## CLI usage
 
