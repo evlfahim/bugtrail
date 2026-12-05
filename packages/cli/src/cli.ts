@@ -1,9 +1,11 @@
 import { Command } from 'commander';
+import { readFile, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import {
   initTrail, loadTrail, addRecord, findRecord, updateRecord,
   currentCommit, repoRoot, runTestCommand, parseTestOutput, runRepro, generateReproCommand, detectReproCommand,
   buildTrailRecord, linkRecord,
+  exportBackup, importBackup, exportTrackerMarkdown, exportTrackerJson, syncAll,
   TrailRecord, TrailStatus, TRAIL_STATUSES, isTrailStatus,
 } from '@bugtrail/core';
 
@@ -141,6 +143,55 @@ export function buildProgram(): Command {
       if (res.output) console.log('--- output ---');
       if (res.output) console.log(res.output.slice(0, 2000));
       if (result === 'fail') process.exitCode = 1;
+    });
+
+
+  program.command('export')
+    .description('Export trail (JSON backup or tracker markdown/json)')
+    .option('--format <fmt>', 'backup|tracker-md|tracker-json', 'backup')
+    .option('--out <file>', 'write to file instead of stdout')
+    .option('--cwd <path>', 'working directory', process.cwd())
+    .action(async (opts) => {
+      const root = await resolveRoot(opts.cwd);
+      let payload: string;
+      if (opts.format === 'backup') payload = await exportBackup(root);
+      else if (opts.format === 'tracker-md') payload = await exportTrackerMarkdown(root);
+      else if (opts.format === 'tracker-json') payload = await exportTrackerJson(root);
+      else throw new Error(`Unknown format "${opts.format}"`);
+      if (opts.out) { await writeFile(opts.out, payload, 'utf8'); console.log(`Exported ${opts.format} to ${opts.out}`); }
+      else process.stdout.write(payload);
+    });
+
+  program.command('import')
+    .description('Import a JSON backup')
+    .argument('<file>', 'backup file')
+    .option('--mode <mode>', 'merge|replace', 'merge')
+    .option('--cwd <path>', 'working directory', process.cwd())
+    .action(async (file, opts) => {
+      const root = await resolveRoot(opts.cwd);
+      const json = await readFile(file, 'utf8');
+      const res = await importBackup(root, json, opts.mode);
+      console.log(`Imported ${res.added} record(s) (${res.skipped} skipped, ${res.total} total)`);
+    });
+
+  program.command('sync')
+    .description('Export JSON backup + tracker payloads')
+    .option('--out-dir <dir>', 'write files to dir instead of stdout')
+    .option('--cwd <path>', 'working directory', process.cwd())
+    .action(async (opts) => {
+      const root = await resolveRoot(opts.cwd);
+      const { backup, trackerMarkdown, trackerJson } = await syncAll(root);
+      if (opts.outDir) {
+        const { mkdir } = await import('node:fs/promises');
+        await mkdir(opts.outDir, { recursive: true });
+        await writeFile(`${opts.outDir}/backup.json`, backup, 'utf8');
+        await writeFile(`${opts.outDir}/tracker.md`, trackerMarkdown, 'utf8');
+        await writeFile(`${opts.outDir}/tracker.json`, trackerJson, 'utf8');
+        console.log(`Synced to ${opts.outDir} (backup.json, tracker.md, tracker.json)`);
+      } else {
+        console.log('--- backup.json ---'); console.log(backup);
+        console.log('--- tracker.md ---'); console.log(trackerMarkdown);
+      }
     });
 
   return program;

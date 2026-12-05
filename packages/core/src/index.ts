@@ -6,3 +6,4 @@ export * from './testrunner.js';
 export * from './storage.js';
 export * from './repro.js';
 export * from './link.js';
+export * from './sync.js';

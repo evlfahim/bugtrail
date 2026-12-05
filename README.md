@@ -4,7 +4,7 @@ Local-first bug trail linking a failing test, issue, commit and owner into one o
 
 ## Packages
 - `@bugtrail/core` — schema, validation, git adapter, test-runner adapter, storage, repro, link engine
-- `@bugtrail/cli` — `bugtrail init|add|link|list|show|repro`
+- `@bugtrail/cli` — `bugtrail init|add|link|list|show|repro|export|import|sync`
 - `@bugtrail/web` — local web UI + JSON API (`bugtrail-web`)
 - `bugtrail-vscode` — VS Code extension (tree view, status bar, commands)
 
@@ -17,6 +17,10 @@ npm run bugtrail -- init
 npm run bugtrail -- add --title "Bug" --test-name "my test"
 npm run bugtrail -- list
 npm run bugtrail -- repro <id>
+npm run bugtrail -- export --format backup --out backup.json
+npm run bugtrail -- export --format tracker-md
+npm run bugtrail -- import backup.json --mode merge
+npm run bugtrail -- sync --out-dir out
 npm run web
 ```
 
